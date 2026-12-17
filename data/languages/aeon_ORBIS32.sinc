@@ -356,7 +356,7 @@ with : i24_decoder = 0 | i24_decoder = 1 | i24_decoder = 2 | i24_decoder = 3 {
 	:bn.ori i24_rD, i24_rA, i24_iK is i24_opcode = 0x14 & i24_rD & i24_rA & i24_iK { i24_rD = i24_rA | i24_iK; }
 	:bn.andi i24_rD, i24_rA, i24_iK is i24_opcode = 0x15 & i24_rD & i24_rA & i24_iK { i24_rD = i24_rA & i24_iK; }
 
-	:bn.op16 i24_rD, i24_rA, i24_simm0_8 is i24_opcode = 0x16 & i24_rD & i24_rA & i24_simm0_8 { }
+	:bn.xori i24_rD, i24_rA, i24_simm0_8 is i24_opcode = 0x16 & i24_rD & i24_rA & i24_simm0_8 { local imm:4 = i24_simm0_8; i24_rD = i24_rA ^ imm; }
 	with : i24_opcode = 0x17 {
 		with : i24_bit0 = 0x0 {
 			:bn.extbz i24_rD, i24_rA is i24_uimm1_4 = 0x0 & i24_rD & i24_rA { i24_rD = zext(i24_rA[24,8]); }
@@ -474,12 +474,25 @@ with : i32_decoder = 5 | i32_decoder = 6 | i32_decoder = 7 {
 			}
 			:bg.opcode_30_1_4 i32_rD, i32_uimm5_16 is i32_uimm1_3 = 0x4 & i32_rD & i32_uimm5_16 {}
 			:bg.opcode_30_1_5 i32_rD, i32_uimm5_16 is i32_uimm1_3 = 0x5 & i32_rD & i32_uimm5_16 {}
-			:bg.mtspr i32_rA, i32_rD, i32_spr is i32_uimm1_3 = 0x6 & i32_rA & i32_rD & i32_spr {
+			# The SPR number is rA + K, as the vendor simulator computes it (not checked on the chip).
+			# With rA = r0 it is the constant K.
+			:bg.mtspr i32_rA, i32_rD, i32_spr is i32_uimm1_3 = 0x6 & i32_rA & i32_rD & i32_spr & i32_uimm16_5 = 0 {
 				*[register]i32_spr = i32_rD;
 			}
-			:bg.mfspr i32_rD, i32_rA, i32_spr is i32_uimm1_3 = 0x7 & i32_rD & i32_rA & i32_spr {
+			:bg.mtspr i32_rA, i32_rD, i32_spr is i32_uimm1_3 = 0x6 & i32_rA & i32_rD & i32_spr {
+				local number:4 = i32_spr;
+				local ea:4 = i32_rA + number;
+				*[register]ea = i32_rD;
+			}
+			:bg.mfspr i32_rD, i32_rA, i32_spr is i32_uimm1_3 = 0x7 & i32_rD & i32_rA & i32_spr & i32_uimm16_5 = 0 {
 				local tmp = *[register]i32_spr;
-		    	i32_rD = tmp;
+				i32_rD = tmp;
+			}
+			:bg.mfspr i32_rD, i32_rA, i32_spr is i32_uimm1_3 = 0x7 & i32_rD & i32_rA & i32_spr {
+				local number:4 = i32_spr;
+				local ea:4 = i32_rA + number;
+				local tmp:4 = *[register]ea;
+				i32_rD = tmp;
 			}
 		}
 	}
@@ -567,7 +580,7 @@ with : i32_decoder = 5 | i32_decoder = 6 | i32_decoder = 7 {
     }
     with : i32_opcode = 0x3A {
         :bg.lhs i32_rD, i32_simm1_15_shifted1(i32_rA) is i32_bit0 = 0 & i32_simm1_15 & i32_rA & i32_rD [ i32_simm1_15_shifted1 = i32_simm1_15 << 1; ] { i32_rD = sext(*:2 (i32_rA+i32_simm1_15_shifted1)); }
-		:bg.lhz i32_rD, i32_simm1_15_shifted1(i32_rA) is i32_bit0 = 1 & i32_simm1_15 & i32_rA & i32_rD [ i32_simm1_15_shifted1 = i32_simm1_15 << 1; ] { i32_rD[0,16] = 0; i32_rD[16,16] = zext(*:2 (i32_rA+i32_simm1_15_shifted1)); }
+		:bg.lhz i32_rD, i32_simm1_15_shifted1(i32_rA) is i32_bit0 = 1 & i32_simm1_15 & i32_rA & i32_rD [ i32_simm1_15_shifted1 = i32_simm1_15 << 1; ] { i32_rD = zext(*:2 (i32_rA+i32_simm1_15_shifted1)); }
     }
     with : i32_opcode = 0x3B {
     	:bg.sw_0 i32_simm2_14_shifted2(i32_rA),i32_rD, is i32_uimm0_2 = 0 & i32_rD & i32_rA & i32_simm2_14 [ i32_simm2_14_shifted2 = i32_simm2_14 << 2; ] { 
