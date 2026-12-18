@@ -1,0 +1,4 @@
+The function-start patterns in aeon_BE_patterns.xml are derived from
+ghidra-plugin-aeon/data/patterns/aeonR2_patterns.xml, Copyright the ghidra-plugin-aeon authors,
+licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+Changes: file renamed to the fork's pattern file name, header comment added.
