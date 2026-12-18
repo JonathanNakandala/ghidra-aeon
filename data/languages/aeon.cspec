@@ -70,13 +70,12 @@
           <register name="r3" />
         </pentry>
         <pentry minsize="5" maxsize="8">
-          <addr space="join" piece1="r3" piece2="r4" />
+          <addr space="join" piece1="r4" piece2="r3" />
         </pentry>
       </output>
       <unaffected>
         <register name="r0" />
         <register name="r1" />
-        <register name="r9" />
         <register name="r10" />
         <register name="r11" />
         <register name="r12" />
@@ -91,7 +90,10 @@
         <register name="r21" />
         <register name="r22" />
       </unaffected>
-      <!-- r2, r4, r5 and r23-r30 are NOT preserved (r2 is an ordinary scratch register in stock code): Dell's own code (GCC 4.1.2,
+      <!-- r9 is the link register: b.jal writes it, so it is killed by a call (not preserved). A 64-bit result is returned in
+           r4:r3 (join piece1 = high word r4, piece2 = low word r3; evidence: libgcc __lshrdi3/__negdi2 and the Dell
+           __muldi3 clone at 0x2e4930, 69b libgcc_64bit_helpers.txt).
+           r2, r4, r5 and r23-r30 are NOT preserved (r2 is an ordinary scratch register in stock code): Dell's own code (GCC 4.1.2,
            e.g. adler32) writes r4, r5 and r23-r27 without saving them, and r4
            carries the high half of a 64-bit result. Only r10-r22 are callee-saved. -->
       <killedbycall>
@@ -102,6 +104,7 @@
         <register name="r6" />
         <register name="r7" />
         <register name="r8" />
+        <register name="r9" />
         <register name="r23" />
         <register name="r24" />
         <register name="r25" />
