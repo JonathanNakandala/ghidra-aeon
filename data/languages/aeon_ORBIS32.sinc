@@ -90,6 +90,12 @@ i32_rel_simm3_13: ea is i32_simm3_13 [ ea = i32_simm3_13 + inst_start; ] {
 	export *:4 ea;
 }
 
+# bg.bf / bg.bnf: 23-bit signed byte displacement in bits 3..25 (O01, vendor assembler/simulator evidence C03b). The 25-bit
+# field (1,25) is shifted right by 2 (arithmetic, signed field) instead of adding a new token field.
+i32_rel_simm3_23: ea is i32_simm1_25 [ ea = (i32_simm1_25 >> 2) + inst_start; ] {
+	export *:4 ea;
+}
+
 i32_spr: spr is i32_uimm4_12 [ spr = (i32_uimm4_12 << 0); ] {
 	local tmp:4 = spr;
 	export tmp;
@@ -545,9 +551,9 @@ with : i32_decoder = 5 | i32_decoder = 6 | i32_decoder = 7 {
 		:bg.beq i32_rD,i32_rA,i32_rel_simm3_13 is i32_uimm0_3 = 2 & i32_rD & i32_rA & i32_rel_simm3_13 {
 			if (i32_rD == i32_rA) goto i32_rel_simm3_13;
 		}
-		:bg.bf i32_rel_simm3_13 is i32_uimm0_3 = 3 & i32_rel_simm3_13 {
+		:bg.bf i32_rel_simm3_23 is i32_uimm0_3 = 3 & i32_rel_simm3_23 {
 			local flag = F;
-	    	if (flag) goto i32_rel_simm3_13;
+	    	if (flag) goto i32_rel_simm3_23;
 		}
 		:bg.bgts i32_rD,i32_rA,i32_rel_simm3_13 is i32_uimm0_3 = 4 & i32_rD & i32_rA & i32_rel_simm3_13 {
 			if (i32_rD s> i32_rA) goto i32_rel_simm3_13;
