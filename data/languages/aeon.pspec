@@ -4,12 +4,12 @@
   <properties>
     <!-- Off: MStar firmware holds little-endian records of code addresses just past call
          instructions. The stock table finder turns them into references and the non-returning
-         heuristic reads that as "callee never returns". Without this, the fork found 6,920 functions
-         on the Dell application, 3,396 of them in the data tail (decoded as code); with it, 3,713.
+         heuristic reads that as "callee never returns". On one firmware image 6,920 functions were
+         found with it on, 3,396 of them in data decoded as code, and 3,713 with it off.
          Same setting as ghidra-plugin-aeon (Apache-2.0). -->
     <property key="Analyzers.Create Address Tables" value="false"/>
     <!-- Addresses are built by movhi plus addi/ori and never appear whole in an operand, so a
-         scalar operand is a number, not a pointer. No measurable effect on function counts (C07). -->
+         scalar operand is a number, not a pointer. No measurable effect on function counts. -->
     <property key="addressesDoNotAppearDirectlyInCode" value="true"/>
   </properties>
   <context_data>

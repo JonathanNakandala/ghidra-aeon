@@ -1,7 +1,7 @@
 <!-- NOTICE: the five function-start patterns below are derived from
      ghidra-plugin-aeon/data/patterns/aeonR2_patterns.xml (Apache License 2.0),
-     see NOTICE in this folder. They replace the earlier pre/post pair, which found 84.8 percent of the
-     Dell index unseeded; these find 88.9 percent (round 3, C07). -->
+     see NOTICE in this folder. They replace the earlier pre/post pair, which found 84.8 percent of a
+     reference function list for one firmware image; these find 88.9 percent. -->
 <patternlist>
   <!-- Function starts for the vendor gcc (-march=aeonR2). Encodings are from
        aeon-elf-as; instructions are big-endian in both languages, so one file

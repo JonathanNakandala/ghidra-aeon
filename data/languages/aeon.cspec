@@ -90,18 +90,17 @@
         <register name="r21" />
         <register name="r22" />
       </unaffected>
-      <!-- r9 is the link register: b.jal writes it, so it is killed by a call (not preserved). A 64-bit result is returned in
-           r4:r3 (join piece1 = high word r4, piece2 = low word r3; evidence: libgcc __lshrdi3/__negdi2 and the Dell
-           __muldi3 clone at 0x2e4930, 69b libgcc_64bit_helpers.txt).
-           Register classes (evidence: plan 68 reg_usage.json and idiom_catalogue.tsv I06/I09, plan 69b):
-           r0 zero and r1 stack pointer: unaffected. r10-r22: callee-saved (compiled prologues store them in ascending order
-           after r9; Dell stack stores r10 1934 down to r22 109). r3-r8: arguments (r8 rare, 0.3 percent of operands) and
-           clobbered; r3 low and r4 high word of a 64-bit result. r4 and r5 are ordinary clobbered temps and argument
-           registers (64-bit arguments in r5:r6). r23-r30: scratch, unsaved temps of frameless leaf functions (31 of 85 in the
-           bign object); Dell stack stores of r23 76 and r24-r31 54 are library or hand-written code, not the rule [I].
-           r2: never allocated by the compiler (0.03 percent of operands; written in 22 functions, 52 writes, in stock code
-           below the end of code); kept killed by call as the conservative choice since hand-written code uses it as scratch [I].
-           Red zone: not modelled (3 of 4,152 Dell functions touch negative r1 offsets). -->
+      <!-- r9 is the link register: b.jal writes it, so a call does not preserve it.
+           A 64-bit result is returned in r4:r3 (r4 = high word, piece1; r3 = low word, piece2), as libgcc's
+           __lshrdi3, __negdi2 and __muldi3 do.
+           Register classes, from compiled objects and the stack stores of one 4,152-function firmware image:
+           r0, r1    zero and stack pointer: unaffected
+           r2        never allocated by the compiler; clobbered, because hand-written code uses it as scratch
+           r3-r8     arguments, clobbered. 64-bit arguments in r5:r6; r8 is rare
+           r10-r22   callee-saved: prologues store them in ascending order after r9
+           r23-r31   scratch: leaf functions use them without saving. The few stores of them in the image look
+                     like library or hand-written code (inferred)
+           Red zone: not modelled (3 functions of the image touch negative r1 offsets). -->
       <killedbycall>
         <register name="r2" />
         <register name="r3" />
